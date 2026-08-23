@@ -33,6 +33,19 @@ func setup(petController: PetController, grassField: GrassField) -> void:
 	EventBus.islandStaminaChanged.emit(CUTS_BEFORE_REST, CUTS_BEFORE_REST)
 	call_deferred("_seekGrass")
 
+func pauseForInteraction(duration: float) -> void:
+	_actionTimer.stop()
+	if _currentPatch != null and is_instance_valid(_currentPatch):
+		_currentPatch.release()
+	_currentPatch = null
+	_petController.setCuttingGrass(false)
+	_petController.cancelDirectedMovement()
+	_setWorkState(WorkState.WAITING)
+	_schedule(_seekGrass, maxf(duration, 0.2))
+
+func isWaiting() -> bool:
+	return workState == WorkState.WAITING
+
 func _seekGrass() -> void:
 	_setWorkState(WorkState.SEEKING)
 	_currentPatch = _grassField.reserveNearestPatch(_petController.position)

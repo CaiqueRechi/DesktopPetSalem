@@ -2,6 +2,7 @@ extends Node2D
 class_name GrassField
 
 const GrassPatch = preload("res://src/island/grass_patch.gd")
+const GrassCutEffect = preload("res://src/island/grass_cut_effect.gd")
 
 const PATCH_POSITIONS := [
 	Vector2(-132.0, -18.0), Vector2(-105.0, 18.0), Vector2(-78.0, -34.0),
@@ -19,6 +20,10 @@ func setup(economy: GrassEconomy) -> void:
 func _ready() -> void:
 	z_index = 2
 	_createPatches()
+
+func setAnimationsEnabled(enabled: bool) -> void:
+	for patch in patches:
+		patch.setAnimationsEnabled(enabled)
 
 func reserveNearestPatch(globalOrigin: Vector2) -> GrassPatch:
 	var nearestPatch: GrassPatch
@@ -38,6 +43,7 @@ func reserveNearestPatch(globalOrigin: Vector2) -> GrassPatch:
 func cutPatch(patch: GrassPatch) -> bool:
 	if patch == null or not is_instance_valid(patch) or not patch.cut():
 		return false
+	_spawnCutEffect(patch.position)
 	grassEconomy.collect(1)
 	EventBus.grassCut.emit(patch.global_position, grassEconomy.grassStock)
 	return true
@@ -51,3 +57,8 @@ func _createPatches() -> void:
 		patch.position = PATCH_POSITIONS[index]
 		patches.append(patch)
 		add_child(patch)
+
+func _spawnCutEffect(effectPosition: Vector2) -> void:
+	var effect := GrassCutEffect.new()
+	effect.position = effectPosition + Vector2(0.0, -4.0)
+	add_child(effect)

@@ -16,6 +16,7 @@ var _hover_amount := 0.0
 var _card_style := StyleBoxFlat.new()
 
 func _ready() -> void:
+	z_index = 5
 	_card_style.set_border_width_all(1)
 	_card_style.set_corner_radius_all(11)
 	_setup_area()
@@ -37,17 +38,26 @@ func configure(id: String, label: String, action: String, color: Color) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var lift := -2.5 * _hover_amount
+	var lift := -3.5 * _hover_amount
 	var rect := Rect2(-size * 0.5 + Vector2(0.0, lift), size)
-	draw_circle(Vector2(0.0, size.y * 0.42 + 3.0), size.x * 0.34, Color(0.02, 0.01, 0.03, 0.24 + _hover_amount * 0.08))
+	draw_colored_polygon(_ellipsePoints(Vector2(0.0, size.y * 0.42 + 4.0), Vector2(size.x * 0.38, 6.0)), Color(0.02, 0.01, 0.03, 0.24 + _hover_amount * 0.08))
 
-	_card_style.bg_color = Color(fill_color.darkened(0.70), 0.88 + _hover_amount * 0.08)
+	_card_style.bg_color = Color(fill_color.darkened(0.76), 0.86 + _hover_amount * 0.10)
 	_card_style.border_color = Color(fill_color, 0.38 + _hover_amount * 0.48)
 	draw_style_box(_card_style, rect)
+	draw_line(rect.position + Vector2(13.0, 1.0), rect.end - Vector2(13.0, size.y - 1.0), Color(fill_color, 0.26 + _hover_amount * 0.26), 1.0)
 
-	_draw_icon(Vector2(-22.0, lift), Color(fill_color, 0.90))
+	draw_circle(Vector2(-22.0, lift), 12.0, Color(fill_color, 0.11 + _hover_amount * 0.08))
+	_draw_icon(Vector2(-22.0, lift), Color(fill_color, 0.90 + _hover_amount * 0.10))
 	var font := ThemeDB.get_fallback_font()
-	draw_string(font, Vector2(-8.0, 4.0 + lift), display_name, HORIZONTAL_ALIGNMENT_LEFT, 42.0, 10, Color(accent_color, 0.76 + _hover_amount * 0.24))
+	draw_string(font, Vector2(-7.0, 4.0 + lift), display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 41.0, 9, Color(accent_color, 0.72 + _hover_amount * 0.28))
+
+func _ellipsePoints(center: Vector2, radii: Vector2, pointCount := 24) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index in range(pointCount):
+		var angle := TAU * float(index) / float(pointCount)
+		points.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
+	return points
 
 func _draw_icon(origin: Vector2, color: Color) -> void:
 	match object_id:

@@ -84,6 +84,7 @@ func _ready() -> void:
 	var data := SaveManager.load_game(_default_save_data())
 	_apply_save_values(data)
 	islandController.setup(data.get("island", {}))
+	islandController.setAnimationsEnabled(settings.animations_enabled)
 
 	window_manager.configure(get_window(), settings)
 	window_manager.set_position(_vector2i_from_array(data.get("window_position", [120, 120])))
@@ -135,7 +136,7 @@ func _setup_ui() -> void:
 	_status_hud.set_values(cozy_points.total, pet.stats.mood, islandController.grassEconomy.grassStock)
 	_window_chrome.close_requested.connect(_close_application)
 
-	_interaction_menu.action_selected.connect(pet.interact)
+	_interaction_menu.action_selected.connect(_onPetInteractionRequested)
 	_interaction_menu.settings_requested.connect(_settings_menu.open)
 	_settings_menu.settings_updated.connect(_on_settings_updated)
 	_settings_menu.reset_position_requested.connect(_reset_position)
@@ -174,6 +175,9 @@ func _connect_events() -> void:
 	EventBus.cozy_points_changed.connect(func(_total: int, _delta: int) -> void: _queue_save())
 	EventBus.settings_changed.connect(func(_settings: Dictionary) -> void: _queue_save())
 	EventBus.grassChanged.connect(func(_total: int, _delta: int) -> void: _queue_save())
+	EventBus.developer_event_received.connect(func(_eventId: String, _payload: Dictionary) -> void:
+		islandWorkController.pauseForInteraction(4.0)
+	)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -197,15 +201,18 @@ func _on_settings_updated(updated_settings) -> void:
 	pet.set_animations_enabled(settings.animations_enabled)
 	window_manager.apply_settings(settings)
 	_window_chrome.apply_settings(settings)
+	islandController.setAnimationsEnabled(settings.animations_enabled)
 	pomodoro.apply_settings(settings)
 	audio_service.apply_settings(settings)
 	_update_interactive_region()
 	EventBus.settings_changed.emit(settings.to_dictionary())
 
 func _on_random_event(event_id: String) -> void:
+	islandWorkController.pauseForInteraction(4.0)
 	match event_id:
 		"zoomies":
 			pet.force_state("walk")
+			pet.facePosition(Vector2(350.0 if pet.position.x < 210.0 else 70.0, pet.position.y))
 			var tween := create_tween()
 			tween.tween_property(pet, "position:x", 350.0 if pet.position.x < 210.0 else 70.0, 0.65)
 			tween.tween_callback(_update_interactive_region)
@@ -224,6 +231,7 @@ func _on_random_event(event_id: String) -> void:
 			EventBus.emit_notification("Salem files a claw and judges that red test.")
 
 func _on_object_action_requested(object_id: String, action_id: String) -> void:
+	islandWorkController.pauseForInteraction(4.0)
 	match action_id:
 		"enter_box":
 			pet.force_state("curious")
@@ -240,6 +248,10 @@ func _on_object_action_requested(object_id: String, action_id: String) -> void:
 			pet.stats.rest(10.0, pet.personality)
 			cozy_points.add_points(1)
 			audio_service.play_cue("sleep")
+
+func _onPetInteractionRequested(actionId: String) -> void:
+	islandWorkController.pauseForInteraction(3.5)
+	pet.interact(actionId)
 
 func _reset_position() -> void:
 	pet.position = Vector2(200, 132)
@@ -301,6 +313,8 @@ func _apply_runtime_data(data: Dictionary) -> void:
 		audio_service.apply_settings(settings)
 	if _window_chrome.is_inside_tree():
 		_window_chrome.apply_settings(settings)
+	if islandController.is_inside_tree():
+		islandController.setAnimationsEnabled(settings.animations_enabled)
 	if _settings_menu.is_inside_tree():
 		_settings_menu.bind(settings)
 	_update_interactive_region()

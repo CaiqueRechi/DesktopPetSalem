@@ -78,20 +78,35 @@ func setAutonomyEnabled(enabled: bool) -> void:
 func setCuttingGrass(enabled: bool) -> void:
 	_view.setCuttingGrass(enabled)
 
+func facePosition(targetPosition: Vector2) -> void:
+	if not is_equal_approx(targetPosition.x, position.x):
+		_view.setFacingLeft(targetPosition.x < position.x)
+
 func walkTo(targetPosition: Vector2, duration: float, onArrived: Callable) -> void:
 	if _directedTween != null:
 		_directedTween.kill()
 	_directedMovement = true
+	facePosition(targetPosition)
 	force_state("walk")
 	_directedTween = create_tween()
 	_directedTween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_directedTween.tween_property(self, "position", targetPosition, duration)
 	_directedTween.tween_callback(func() -> void:
 		_directedMovement = false
+		_directedTween = null
 		moved.emit(position)
 		if onArrived.is_valid():
 			onArrived.call()
 	)
+
+func cancelDirectedMovement() -> void:
+	if _directedTween != null:
+		_directedTween.kill()
+		_directedTween = null
+	if not _directedMovement:
+		return
+	_directedMovement = false
+	moved.emit(position)
 
 func _setup_interaction_area() -> void:
 	var collision := CollisionShape2D.new()
@@ -118,6 +133,7 @@ func _on_state_changed(_previous_state: String, next_state: String) -> void:
 		if _directedMovement:
 			return
 		var target_x := clampf(position.x + randf_range(-80.0, 80.0), 60.0, 360.0)
+		_view.setFacingLeft(target_x < position.x)
 		var tween := create_tween()
 		tween.tween_property(self, "position:x", target_x, 2.2).set_trans(Tween.TRANS_SINE)
 		tween.tween_callback(func() -> void: moved.emit(position))

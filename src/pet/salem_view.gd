@@ -39,12 +39,14 @@ var mood := "neutral":
 
 var _blink_timer := 0.0
 var _eyes_closed := false
-var _sprite := AnimatedSprite2D.new()
+var _sprite: AnimatedSprite2D
 var _uses_sprite_frames := false
 var _motion_time := 0.0
 var _isCuttingGrass := false
+var _facingLeft := false
 
 func _ready() -> void:
+	_sprite = AnimatedSprite2D.new()
 	_sprite.centered = true
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.scale = Vector2.ONE * 1.28
@@ -85,6 +87,12 @@ func set_animations_enabled(enabled: bool) -> void:
 func setCuttingGrass(enabled: bool) -> void:
 	_isCuttingGrass = enabled
 	queue_redraw()
+
+func setFacingLeft(facingLeft: bool) -> void:
+	if _facingLeft == facingLeft:
+		return
+	_facingLeft = facingLeft
+	scale.x = -1.0 if _facingLeft else 1.0
 
 func _draw() -> void:
 	_draw_soft_shadow()

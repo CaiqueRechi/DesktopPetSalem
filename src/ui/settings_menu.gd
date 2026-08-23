@@ -25,6 +25,12 @@ func _ready() -> void:
 	position = Vector2(25.0, 54.0)
 	z_index = 60
 	_build()
+	set_process_input(true)
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed and not event.echo:
+		visible = false
+		get_viewport().set_input_as_handled()
 
 func bind(settings) -> void:
 	_settings = settings
@@ -58,6 +64,12 @@ func _build() -> void:
 	var done := _command_button("Done", func() -> void: visible = false, GOLD)
 	done.custom_minimum_size = Vector2(58.0, 25.0)
 	header.add_child(done)
+
+	var subtitle := Label.new()
+	subtitle.text = "Quiet controls, saved as you go."
+	subtitle.add_theme_font_size_override("font_size", 9)
+	subtitle.add_theme_color_override("font_color", Color(CREAM, 0.48))
+	box.add_child(subtitle)
 
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -159,6 +171,8 @@ func _panel_style() -> StyleBoxFlat:
 	style.content_margin_right = 14.0
 	style.content_margin_top = 11.0
 	style.content_margin_bottom = 11.0
+	style.shadow_color = Color(0.02, 0.01, 0.03, 0.46)
+	style.shadow_size = 10
 	return style
 
 func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
