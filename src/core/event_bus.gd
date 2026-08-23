@@ -12,6 +12,10 @@ signal save_requested()
 signal load_requested()
 signal reset_requested()
 signal notification_requested(message: String)
+signal grassChanged(total: int, delta: int)
+signal grassCut(position: Vector2, total: int)
+signal islandWorkStateChanged(state: String)
+signal islandStaminaChanged(current: int, maximum: int)
 
 func emit_notification(message: String) -> void:
 	notification_requested.emit(message)

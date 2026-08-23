@@ -12,6 +12,7 @@ var _personality
 var _rng := RandomNumberGenerator.new()
 var _time_service: Node
 var _state_timer: Timer
+var autonomyEnabled := true
 
 func setup(config, stats, personality, time_service: Node) -> void:
 	_config = config
@@ -31,8 +32,17 @@ func force_state(state_id: String) -> void:
 	_set_state(state_id)
 	_restart_timer()
 
+func setAutonomyEnabled(enabled: bool) -> void:
+	autonomyEnabled = enabled
+	if _state_timer == null:
+		return
+	if autonomyEnabled:
+		_restart_timer()
+	else:
+		_state_timer.stop()
+
 func _choose_next_state() -> void:
-	if _config == null:
+	if _config == null or not autonomyEnabled:
 		return
 	var period_name := "afternoon"
 	if _time_service != null and _time_service.has_method("get_period_name"):
@@ -51,6 +61,6 @@ func _set_state(next_state: String) -> void:
 	AppLog.info(AppLog.Category.STATE, "%s -> %s" % [previous, next_state])
 
 func _restart_timer() -> void:
-	if _state_timer == null or _config == null:
+	if _state_timer == null or _config == null or not autonomyEnabled:
 		return
 	_state_timer.start(_config.get_duration_for_state(current_state, _rng))

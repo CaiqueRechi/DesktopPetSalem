@@ -18,6 +18,7 @@ Saved data includes:
 - mood
 - personality
 - unlocked objects
+- available grass and lifetime grass cut
 - settings
 - last session timestamp
 

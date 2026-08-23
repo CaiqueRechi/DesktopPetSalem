@@ -75,9 +75,9 @@ func _build() -> void:
 	_add_button(actions, "Tests OK", func() -> void: developer_event_requested.emit("tests_passed"))
 	_add_button(actions, "Tests fail", func() -> void: developer_event_requested.emit("tests_failed"))
 	_add_button(actions, "Break", func() -> void: developer_event_requested.emit("break_recommended"))
-	_add_button(actions, "Save", save_requested.emit)
-	_add_button(actions, "Load", load_requested.emit)
-	_add_button(actions, "Reset", reset_requested.emit)
+	_add_button(actions, "Save", func() -> void: save_requested.emit())
+	_add_button(actions, "Load", func() -> void: load_requested.emit())
+	_add_button(actions, "Reset", func() -> void: reset_requested.emit())
 
 func _add_button(parent: Container, label: String, callable: Callable) -> void:
 	var button := Button.new()

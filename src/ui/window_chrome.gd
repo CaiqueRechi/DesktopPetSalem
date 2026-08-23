@@ -14,6 +14,8 @@ var _close_button := Button.new()
 var _shadow_style: StyleBoxFlat
 var _card_style: StyleBoxFlat
 var _header_style: StyleBoxFlat
+var _activityLabel := "AWAKE"
+var _activityAccent := GOLD
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -23,6 +25,7 @@ func _ready() -> void:
 	_card_style = _style(Color(INK, 0.97), Color(PLUM, 0.82), 1, 18)
 	_header_style = _style(Color(PLUM, 0.14), Color.TRANSPARENT, 0, 17)
 	_build_close_button()
+	EventBus.islandWorkStateChanged.connect(_onWorkStateChanged)
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -61,9 +64,9 @@ func _draw() -> void:
 	draw_string(font, Vector2(116.0, 30.0), "COZY COMPANION", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10, Color(CREAM, 0.46))
 
 	var pulse := 3.4 + sin(_time * 2.0) * 0.7
-	draw_circle(Vector2(canvas_size.x - 100.0, 27.0), pulse + 3.0, Color(GOLD, 0.08))
-	draw_circle(Vector2(canvas_size.x - 100.0, 27.0), pulse, GOLD)
-	draw_string(font, Vector2(canvas_size.x - 89.0, 30.5), "AWAKE", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 9, Color(CREAM, 0.62))
+	draw_circle(Vector2(canvas_size.x - 103.0, 27.0), pulse + 3.0, Color(_activityAccent, 0.08))
+	draw_circle(Vector2(canvas_size.x - 103.0, 27.0), pulse, _activityAccent)
+	draw_string(font, Vector2(canvas_size.x - 93.0, 30.5), _activityLabel, HORIZONTAL_ALIGNMENT_LEFT, 48.0, 8, Color(CREAM, 0.64))
 
 	for index in range(5):
 		var x := 24.0 + float(index) * 72.0
@@ -90,7 +93,7 @@ func _build_close_button() -> void:
 	_close_button.add_theme_stylebox_override("hover", _style(Color(CORAL, 0.88), Color(CREAM, 0.45), 1, 10))
 	_close_button.add_theme_stylebox_override("pressed", _style(Color(CORAL, 0.64), Color(CREAM, 0.28), 1, 10))
 	_close_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_close_button.pressed.connect(close_requested.emit)
+	_close_button.pressed.connect(func() -> void: close_requested.emit())
 	add_child(_close_button)
 
 func _style(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
@@ -100,3 +103,19 @@ func _style(fill: Color, border: Color, border_width: int, radius: int) -> Style
 	style.set_border_width_all(border_width)
 	style.set_corner_radius_all(radius)
 	return style
+
+func _onWorkStateChanged(state: String) -> void:
+	match state:
+		"cutting":
+			_activityLabel = "ACTIVE"
+			_activityAccent = CREAM
+		"resting":
+			_activityLabel = "DREAMING"
+			_activityAccent = Color("#A99DD8")
+		"waiting":
+			_activityLabel = "IDLE"
+			_activityAccent = Color("#8CBC68")
+		_:
+			_activityLabel = "ACTIVE"
+			_activityAccent = GOLD
+	queue_redraw()

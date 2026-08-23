@@ -10,6 +10,7 @@ const GOLD := Color("#D4A047")
 const CREAM := Color("#FFECA5")
 
 var _requested_position := Vector2.ZERO
+var _openingTween: Tween
 
 func _ready() -> void:
 	visible = false
@@ -33,6 +34,12 @@ func _ready() -> void:
 	_add_button(container, "Play for a bit", "play", PLUM.lightened(0.25))
 	_add_button(container, "Move together", "pickup", CREAM.darkened(0.25))
 	_add_button(container, "Open settings", "settings", Color(CREAM, 0.55))
+	set_process_input(true)
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed and not event.echo:
+		visible = false
+		get_viewport().set_input_as_handled()
 
 func show_at(screen_position: Vector2) -> void:
 	_requested_position = screen_position
@@ -48,16 +55,18 @@ func _place_and_animate() -> void:
 		clampf(_requested_position.y, 52.0, maxf(52.0, viewport_size.y - size.y - 12.0))
 	)
 	pivot_offset = size * 0.5
-	var tween := create_tween().set_parallel(true)
-	tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", Vector2.ONE, 0.20)
-	tween.tween_property(self, "modulate:a", 1.0, 0.14)
+	if _openingTween != null:
+		_openingTween.kill()
+	_openingTween = create_tween().set_parallel(true)
+	_openingTween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_openingTween.tween_property(self, "scale", Vector2.ONE, 0.20)
+	_openingTween.tween_property(self, "modulate:a", 1.0, 0.14)
 
 func _add_button(parent: VBoxContainer, label: String, action_id: String, accent: Color) -> void:
 	var button := Button.new()
 	button.text = label
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(176.0, 29.0)
+	button.custom_minimum_size = Vector2(180.0, 30.0)
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_color_override("font_color", Color(CREAM, 0.86))
@@ -82,6 +91,8 @@ func _panel_style() -> StyleBoxFlat:
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(14)
 	style.set_content_margin_all(12.0)
+	style.shadow_color = Color(0.02, 0.01, 0.03, 0.42)
+	style.shadow_size = 8
 	return style
 
 func _button_style(fill: Color, border: Color) -> StyleBoxFlat:

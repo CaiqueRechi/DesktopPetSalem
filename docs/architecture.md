@@ -14,6 +14,8 @@ Salem.exe is structured around small Godot nodes and resources with clear respon
 - `MockDeveloperActivityProvider` exposes development events.
 - `PomodoroTimer` emits break recommendations when enabled.
 - `AudioService` centralizes sound cue requests while MVP assets are still placeholders.
+- `IslandController` composes the grass economy and field presentation.
+- `IslandWorkController` coordinates Salem's autonomous seek, cut, and rest cycle.
 - UI nodes remain thin and emit user intent.
 
 ## Dependency Direction

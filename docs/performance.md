@@ -27,6 +27,9 @@ later shows idle CPU cost, decorative motion can be throttled and cooldowns can
 move to timestamp comparisons during timer rolls. Disabling animations already
 stops the chrome and Salem motion loops.
 
+Grass selection checks twelve patches only when Salem needs a new target. It
+does not scan the field every frame.
+
 ## Rendering
 
 Salem uses small 64x64 PNG sprites through `AnimatedSprite2D` when the sprite collection is present. The placeholder primitive drawing remains as a fallback for missing assets.
