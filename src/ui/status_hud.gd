@@ -8,9 +8,9 @@ const CREAM := Color("#FFECA5")
 
 var _points_label := Label.new()
 var _mood_label := Label.new()
-var _mood_pill := PanelContainer.new()
+var _mood_pill: PanelContainer
 var _notification := Label.new()
-var _notification_panel := PanelContainer.new()
+var _notification_panel: PanelContainer
 var _notification_tween: Tween
 
 func _ready() -> void:
