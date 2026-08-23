@@ -90,7 +90,7 @@ func _build_close_button() -> void:
 	_close_button.add_theme_stylebox_override("hover", _style(Color(CORAL, 0.88), Color(CREAM, 0.45), 1, 10))
 	_close_button.add_theme_stylebox_override("pressed", _style(Color(CORAL, 0.64), Color(CREAM, 0.28), 1, 10))
 	_close_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_close_button.pressed.connect(close_requested.emit)
+	_close_button.pressed.connect(func() -> void: close_requested.emit())
 	add_child(_close_button)
 
 func _style(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:

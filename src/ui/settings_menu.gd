@@ -92,8 +92,8 @@ func _build() -> void:
 	commands.alignment = BoxContainer.ALIGNMENT_END
 	commands.add_theme_constant_override("separation", 6)
 	box.add_child(commands)
-	commands.add_child(_command_button("Reset position", reset_position_requested.emit, PLUM.lightened(0.25)))
-	commands.add_child(_command_button("Fresh start", reset_save_requested.emit, CORAL))
+	commands.add_child(_command_button("Reset position", func() -> void: reset_position_requested.emit(), PLUM.lightened(0.25)))
+	commands.add_child(_command_button("Fresh start", func() -> void: reset_save_requested.emit(), CORAL))
 
 func _add_check(parent: Container, label: String) -> CheckBox:
 	var check := CheckBox.new()
