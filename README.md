@@ -19,6 +19,8 @@ Salem.exe is a cozy 2D desktop companion built with Godot. The MVP focuses on a 
 - Optional Pomodoro timer that can request breaks.
 - Placeholder audio service with cue names ready for royalty-free assets.
 - Runtime sprite loading from the organized Salem 64x64 sprite collection.
+- Original floating island with autonomous grass cutting and regrowth.
+- Persistent grass stock, lifetime collection, work state, and stamina cycle.
 - Local JSON persistence with save versioning and safe fallbacks.
 - Settings menu and debug panel for development builds.
 
@@ -68,6 +70,7 @@ src/
   progression/   Cozy Points and object unlocks
   objects/       interactive desktop objects
   events/        random event definitions and manager
+  island/        island presentation, grass economy, field, and work loop
   integrations/  developer, system activity, and Pomodoro abstractions
   audio/         placeholder cue service for future sound assets
   platform/      desktop window abstraction
@@ -81,6 +84,7 @@ Domain decisions are kept outside the UI where practical. State selection, stat 
 - Art and animation are placeholders.
 - Selective mouse passthrough is wrapped in `DesktopWindowManager`, but platform behaviour must be validated on the final target machine.
 - Developer integrations are mock-only. The MVP does not read repositories, IDE data, or user files.
+- Grass cannot be spent yet; tool upgrades, decorations, and collections are the next island capabilities.
 - Audio architecture is planned but no sound assets are included yet.
 - Automated Godot test tooling is not configured yet.
 

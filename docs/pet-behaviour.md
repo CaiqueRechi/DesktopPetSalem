@@ -65,3 +65,10 @@ Mood calculation is centralized in `PetStats`.
 - chaos
 
 Salem's defaults lean curious, playful, and a bit sleepy.
+
+## Island Work
+
+The autonomous FSM pauses while `IslandWorkController` directs Salem around the
+island. Directed walking still uses the normal `walk` state and animations, but
+the work controller owns the destination and advances the cut/rest loop. This
+prevents the random FSM timer from replacing a work state halfway to a patch.
