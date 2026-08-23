@@ -236,7 +236,7 @@ func _reset_position() -> void:
 	_queue_save()
 
 func _can_begin_window_drag() -> bool:
-	var hovered := get_viewport().gui_get_hovered_control()
+	var hovered: Control = get_viewport().gui_get_hovered_control()
 	return hovered == null or hovered.mouse_filter == Control.MOUSE_FILTER_IGNORE
 
 func _close_application() -> void:
