@@ -6,6 +6,8 @@ const PersonalityProfile = preload("res://src/pet/personality_profile.gd")
 const RandomEvent = preload("res://src/events/random_event.gd")
 const TimeService = preload("res://src/core/time_service.gd")
 const SaveManagerScript = preload("res://src/core/save_manager.gd")
+const GrassEconomyScript = preload("res://src/island/grass_economy.gd")
+const GrassPatchScript = preload("res://src/island/grass_patch.gd")
 
 var _failures := 0
 
@@ -15,6 +17,8 @@ func _initialize() -> void:
 	_test_random_event_conditions()
 	_test_time_periods()
 	_test_save_default_merge()
+	_testGrassEconomy()
+	_testGrassPatchReservation()
 	quit(_failures)
 
 func _test_mood_calculation() -> void:
@@ -45,11 +49,32 @@ func _test_time_periods() -> void:
 	var time_service = TimeService.new()
 	_expect(time_service.get_period_name(time_service.get_period_for_hour(3)) == "late_night", "03:00 should be late night.")
 	_expect(time_service.get_period_name(time_service.get_period_for_hour(14)) == "afternoon", "14:00 should be afternoon.")
+	time_service.free()
 
 func _test_save_default_merge() -> void:
 	var save_manager = SaveManagerScript.new()
 	var merged: Dictionary = save_manager._merge_defaults({"a": {"b": 1}, "c": 2}, {"a": {"d": 3}})
 	_expect(merged["a"]["b"] == 1 and merged["a"]["d"] == 3 and merged["c"] == 2, "Save merge should keep nested defaults.")
+	save_manager.free()
+
+func _testGrassEconomy() -> void:
+	var economy = GrassEconomyScript.new()
+	economy.collect(3)
+	_expect(economy.grassStock == 3, "Cut grass should enter the available stock.")
+	_expect(economy.totalGrassCut == 3, "Cut grass should increment the lifetime total.")
+	economy.applyDictionary({"grass_stock": 4, "total_grass_cut": 11})
+	_expect(economy.grassStock == 4 and economy.totalGrassCut == 11, "Grass progress should restore from save data.")
+	economy.collect(0)
+	_expect(economy.grassStock == 4, "Invalid grass amounts should be ignored.")
+
+func _testGrassPatchReservation() -> void:
+	var patch = GrassPatchScript.new()
+	get_root().add_child(patch)
+	_expect(patch.reserve(), "Available grass should be reservable.")
+	_expect(not patch.reserve(), "Reserved grass should reject another worker.")
+	patch.release()
+	_expect(patch.reserve(), "Released grass should become reservable again.")
+	patch.free()
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:
