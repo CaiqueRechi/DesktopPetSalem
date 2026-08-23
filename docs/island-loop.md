@@ -17,6 +17,19 @@ The island shows Salem's current work state and six stamina markers. The HUD
 shows available grass beside Cozy Points. Available grass and lifetime grass
 cut are persisted in `user://save.json`.
 
+## Presentation and Feedback
+
+The island uses layered runtime-drawn terrain, soil depth, stones, flowers,
+ambient motes, and pond ripples. Grass patches vary in height, sway while
+available, pulse when reserved, and release a short burst when cut. Salem faces
+his destination while walking, and resource counters pulse when their values
+increase.
+
+Disabling animations freezes ambient island motion together with Salem's
+animation. User actions, object actions, random events, and developer events
+temporarily pause the work loop, release its reserved patch, and resume cleanly
+after the interaction.
+
 ## Responsibilities
 
 - `IslandController` owns the island presentation and saved grass economy.

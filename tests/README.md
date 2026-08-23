@@ -17,6 +17,7 @@ The test covers:
 - save default merge behaviour
 - grass collection and save restoration
 - grass patch reservation and release
+- Salem's directed movement facing
 
 Run the scene bootstrap smoke test with:
 
@@ -25,4 +26,5 @@ godot --headless --path . --script res://tests/main_scene_smoke_test.gd
 ```
 
 It verifies that the main scene starts the game manager, island, twelve grass
-patches, and autonomous work controller.
+patches, and autonomous work controller. It also verifies that interactions
+pause island work and release the reserved grass patch.

@@ -72,3 +72,7 @@ The autonomous FSM pauses while `IslandWorkController` directs Salem around the
 island. Directed walking still uses the normal `walk` state and animations, but
 the work controller owns the destination and advances the cut/rest loop. This
 prevents the random FSM timer from replacing a work state halfway to a patch.
+
+Salem faces each directed destination. Interactions temporarily suspend island
+work and release the current grass reservation so pet actions, object actions,
+and short events can take control without overlapping the autonomous loop.
