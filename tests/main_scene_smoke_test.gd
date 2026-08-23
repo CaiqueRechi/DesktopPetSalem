@@ -22,6 +22,12 @@ func _run() -> void:
 		_expect(gameManager.islandController != null, "Island controller should start.")
 		_expect(gameManager.islandController.grassField.patches.size() == 12, "Island should create twelve grass patches.")
 		_expect(gameManager.islandWorkController != null, "Grass work loop should start.")
+		gameManager.islandWorkController.pauseForInteraction(0.2)
+		_expect(gameManager.islandWorkController.isWaiting(), "Interactions should pause island work.")
+		var hasReservedPatch := false
+		for patch in gameManager.islandController.grassField.patches:
+			hasReservedPatch = hasReservedPatch or patch.isReserved
+		_expect(not hasReservedPatch, "Pausing work should release the reserved grass patch.")
 
 	mainNode.free()
 	await process_frame

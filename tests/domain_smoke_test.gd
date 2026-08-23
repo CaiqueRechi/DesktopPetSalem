@@ -3,6 +3,7 @@ extends Node
 const SaveManagerScript = preload("res://src/core/save_manager.gd")
 const GrassEconomyScript = preload("res://src/island/grass_economy.gd")
 const GrassPatchScript = preload("res://src/island/grass_patch.gd")
+const SalemViewScript = preload("res://src/pet/salem_view.gd")
 
 var _failures := 0
 
@@ -14,6 +15,7 @@ func _ready() -> void:
 	_test_save_default_merge()
 	_testGrassEconomy()
 	_testGrassPatchReservation()
+	_testSalemFacing()
 	call_deferred("_finish")
 
 func _finish() -> void:
@@ -72,6 +74,14 @@ func _testGrassPatchReservation() -> void:
 	patch.release()
 	_expect(patch.reserve(), "Released grass should become reservable again.")
 	patch.free()
+
+func _testSalemFacing() -> void:
+	var view = SalemViewScript.new()
+	view.setFacingLeft(true)
+	_expect(view.scale.x == -1.0, "Salem should face a target on his left.")
+	view.setFacingLeft(false)
+	_expect(view.scale.x == 1.0, "Salem should return to facing right.")
+	view.free()
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:
