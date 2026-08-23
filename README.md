@@ -55,6 +55,17 @@ With Godot available in your PATH:
 godot --headless --path . --script res://tests/domain_cli_test.gd
 ```
 
+## Releases
+
+The release version lives in [`VERSION`](VERSION), follows Semantic Versioning,
+and matches `application/config/version` in `project.godot`. Pull requests and
+pushes to `main` validate both values. When `main` contains a version that has
+not been published, GitHub Actions creates the `vX.Y.Z` tag and a GitHub Release
+with generated notes.
+
+Published versions are source releases until the packaged Windows build planned
+for `v1.0` is available.
+
 ## Controls
 
 - Left-drag any free area to move the whole Salem.exe window.
