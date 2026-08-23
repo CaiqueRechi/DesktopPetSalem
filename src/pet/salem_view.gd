@@ -42,6 +42,7 @@ var _eyes_closed := false
 var _sprite := AnimatedSprite2D.new()
 var _uses_sprite_frames := false
 var _motion_time := 0.0
+var _isCuttingGrass := false
 
 func _ready() -> void:
 	_sprite.centered = true
@@ -81,9 +82,15 @@ func set_animations_enabled(enabled: bool) -> void:
 		_sprite.position = Vector2.ZERO
 		queue_redraw()
 
+func setCuttingGrass(enabled: bool) -> void:
+	_isCuttingGrass = enabled
+	queue_redraw()
+
 func _draw() -> void:
 	_draw_soft_shadow()
 	if _uses_sprite_frames:
+		if _isCuttingGrass:
+			_drawGrassShears()
 		return
 	var body_color := Color("#533D64")
 	var accent := Color("#DB633A")
@@ -130,6 +137,8 @@ func _draw() -> void:
 	elif state_id == "judge":
 		draw_line(Vector2(24, 12), Vector2(38, 8), Color("#FFECA5"), 2.0)
 		draw_string(font, Vector2(26, -24), "...", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, eye)
+	if _isCuttingGrass:
+		_drawGrassShears()
 
 func _load_sprite_frames() -> bool:
 	var frames := SpriteFrames.new()
@@ -166,6 +175,20 @@ func _draw_soft_shadow() -> void:
 		var angle := TAU * float(index) / 24.0
 		points.append(Vector2(cos(angle) * 30.0, 30.0 + sin(angle) * 7.0))
 	draw_colored_polygon(points, Color(0.03, 0.02, 0.04, 0.20))
+
+func _drawGrassShears() -> void:
+	var origin := Vector2(25.0, 17.0)
+	var swing := sin(_motion_time * 9.0) * 0.18
+	var upperBlade := Vector2(17.0, -6.0).rotated(swing)
+	var lowerBlade := Vector2(17.0, 5.0).rotated(-swing)
+	draw_line(origin, origin + upperBlade, Color("#FFECA5"), 2.0)
+	draw_line(origin, origin + lowerBlade, Color("#D4A047"), 2.0)
+	draw_circle(origin + Vector2(-4.0, -4.0), 3.0, Color("#DB633A"))
+	draw_circle(origin + Vector2(-4.0, 4.0), 3.0, Color("#DB633A"))
+	draw_circle(origin, 1.8, Color("#1D161F"))
+	for index in range(3):
+		var fleckOffset := Vector2(15.0 + float(index) * 4.0, -10.0 - float(index % 2) * 3.0)
+		draw_line(origin + fleckOffset, origin + fleckOffset + Vector2(2.0, -3.0), Color("#8CBC68"), 1.2)
 
 func _load_texture(resource_path: String) -> Texture2D:
 	var image := Image.new()

@@ -12,6 +12,8 @@ var _mood_pill: PanelContainer
 var _notification := Label.new()
 var _notification_panel: PanelContainer
 var _notification_tween: Tween
+var _cozyTotal := 0
+var _grassTotal := 0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -21,8 +23,10 @@ func _ready() -> void:
 	EventBus.cozy_points_changed.connect(_on_points_changed)
 	EventBus.pet_mood_changed.connect(_on_mood_changed)
 	EventBus.notification_requested.connect(show_notification)
+	EventBus.grassChanged.connect(_onGrassChanged)
 
-func set_values(points: int, mood: String) -> void:
+func set_values(points: int, mood: String, grassTotal := 0) -> void:
+	_grassTotal = grassTotal
 	_on_points_changed(points, 0)
 	_on_mood_changed("", mood)
 
@@ -50,13 +54,14 @@ func _build() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	var points_pill := _make_pill(Rect2(17.0, 54.0, 91.0, 29.0), Color(GOLD, 0.24), Color(GOLD, 0.52))
+	var points_pill := _make_pill(Rect2(17.0, 54.0, 120.0, 29.0), Color(GOLD, 0.24), Color(GOLD, 0.52))
 	root.add_child(points_pill)
-	_points_label.text = "COZY  0"
+	_points_label.text = "GRASS 0  COZY 0"
+	_points_label.add_theme_font_size_override("font_size", 9)
 	_prepare_label(_points_label, GOLD)
 	points_pill.add_child(_points_label)
 
-	_mood_pill = _make_pill(Rect2(115.0, 54.0, 92.0, 29.0), Color(PLUM, 0.30), Color(PLUM, 0.62))
+	_mood_pill = _make_pill(Rect2(144.0, 54.0, 63.0, 29.0), Color(PLUM, 0.30), Color(PLUM, 0.62))
 	root.add_child(_mood_pill)
 	_prepare_label(_mood_label, CREAM)
 	_mood_pill.add_child(_mood_label)
@@ -95,10 +100,18 @@ func _prepare_label(label: Label, color: Color) -> void:
 	label.add_theme_color_override("font_color", color)
 
 func _on_points_changed(total: int, _delta: int) -> void:
-	_points_label.text = "COZY  %d" % total
+	_cozyTotal = total
+	_refreshResources()
+
+func _onGrassChanged(total: int, _delta: int) -> void:
+	_grassTotal = total
+	_refreshResources()
+
+func _refreshResources() -> void:
+	_points_label.text = "GRASS %d  COZY %d" % [_grassTotal, _cozyTotal]
 
 func _on_mood_changed(_previous_mood: String, next_mood: String) -> void:
-	_mood_label.text = "\u2022  %s" % next_mood.to_upper()
+	_mood_label.text = next_mood.to_upper()
 	var mood_color := _color_for_mood(next_mood)
 	_mood_label.add_theme_color_override("font_color", mood_color)
 	var style := _mood_pill.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
