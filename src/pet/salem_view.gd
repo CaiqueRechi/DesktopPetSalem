@@ -2,6 +2,7 @@ extends Node2D
 class_name SalemView
 
 const SPRITE_ROOT := "res://assets/pets/salem/sprites/salem_sprite_collection_v1/salem_sprite_collection_v1"
+const SPRITE_ARTWORK_HEIGHT := 48
 const ANIMATION_FOLDERS := {
 	"idle": "idle",
 	"walk": "walk",
@@ -171,6 +172,9 @@ func _load_texture(resource_path: String) -> Texture2D:
 	var error := image.load(ProjectSettings.globalize_path(resource_path))
 	if error != OK:
 		return null
+	if image.get_height() > SPRITE_ARTWORK_HEIGHT:
+		var footerHeight := image.get_height() - SPRITE_ARTWORK_HEIGHT
+		image.fill_rect(Rect2i(0, SPRITE_ARTWORK_HEIGHT, image.get_width(), footerHeight), Color.TRANSPARENT)
 	return ImageTexture.create_from_image(image)
 
 func _play_animation() -> void:
